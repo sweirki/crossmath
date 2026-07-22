@@ -1,11 +1,11 @@
-import { useEffect, useMemo, useReducer, useState } from 'react';
+import { useCallback, useEffect, useMemo, useReducer, useRef, useState } from 'react';
 import { Alert, SafeAreaView, ScrollView, StyleSheet, Text, View } from 'react-native';
-import { EquationBoard } from '../src/components/game/EquationBoard';
+import { EquationBoard, type DropZone } from '../src/components/game/EquationBoard';
 import { GameHUD } from '../src/components/game/GameHUD';
 import { NumberTray } from '../src/components/game/NumberTray';
 import { ProgressPanel } from '../src/components/game/ProgressPanel';
 import { generatePuzzle, type GeneratedPuzzle } from '../src/generator';
-import { createGameState, formatTime, gameReducer, getGameSnapshot, getHint } from '../src/game';
+import { createGameState, formatTime, gameReducer, getGameSnapshot, getHint, type InventoryTile } from '../src/game';
 import { gameTheme } from '../src/theme/gameTheme';
 
 const SEED = 'phase4a-premium-play';
@@ -16,10 +16,17 @@ function createPuzzle(): GeneratedPuzzle {
   return result.puzzle;
 }
 
+function contains(zone: DropZone, pageX: number, pageY: number): boolean {
+  return pageX >= zone.x && pageX <= zone.x + zone.width && pageY >= zone.y && pageY <= zone.y + zone.height;
+}
+
 export default function GameScreen() {
   const puzzle = useMemo(createPuzzle, []);
   const [state, dispatch] = useReducer(gameReducer, puzzle, createGameState);
   const [hintText, setHintText] = useState<string>();
+  const [draggingTileId, setDraggingTileId] = useState<string>();
+  const [activeDropVariableId, setActiveDropVariableId] = useState<string>();
+  const dropZones = useRef<Record<string, DropZone>>({});
   const snapshot = getGameSnapshot(state);
 
   useEffect(() => {
@@ -39,9 +46,44 @@ export default function GameScreen() {
     if (hint) dispatch({ type: 'HINT' });
   };
 
+  const registerDropZone = useCallback((zone: DropZone) => {
+    dropZones.current[zone.variableId] = zone;
+  }, []);
+
+  const findDropVariable = useCallback((pageX: number, pageY: number) => {
+    return Object.values(dropZones.current).find((zone) => contains(zone, pageX, pageY))?.variableId;
+  }, []);
+
+  const beginDrag = useCallback((tile: InventoryTile) => {
+    setDraggingTileId(tile.id);
+  }, []);
+
+  const moveDrag = useCallback((_tile: InventoryTile, pageX: number, pageY: number) => {
+    setActiveDropVariableId(findDropVariable(pageX, pageY));
+  }, [findDropVariable]);
+
+  const endDrag = useCallback((tile: InventoryTile, pageX: number, pageY: number) => {
+    const variableId = findDropVariable(pageX, pageY);
+    setDraggingTileId(undefined);
+    setActiveDropVariableId(undefined);
+    if (!variableId) return;
+
+    if (state.selectedTileId !== tile.id) dispatch({ type: 'SELECT_TILE', tileId: tile.id });
+    dispatch({ type: 'PLACE_SELECTED', variableId });
+  }, [findDropVariable, state.selectedTileId]);
+
+  const cancelDrag = useCallback(() => {
+    setDraggingTileId(undefined);
+    setActiveDropVariableId(undefined);
+  }, []);
+
   return (
     <SafeAreaView style={styles.safe}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={styles.content}>
+      <ScrollView
+        scrollEnabled={!draggingTileId}
+        showsVerticalScrollIndicator={false}
+        contentContainerStyle={styles.content}
+      >
         <GameHUD
           time={formatTime(state.elapsedSeconds)}
           moves={state.history.length}
@@ -55,17 +97,26 @@ export default function GameScreen() {
 
         <View style={styles.sectionHeader}>
           <Text style={styles.sectionTitle}>Solve the grid</Text>
-          <Text style={styles.sectionCopy}>Tap a number, then tap an open slot. Tap a filled slot to return its tile.</Text>
+          <Text style={styles.sectionCopy}>Drag a number onto an open slot, or use the original tap controls.</Text>
         </View>
 
         <EquationBoard
           state={state}
           snapshot={snapshot}
+          activeDropVariableId={activeDropVariableId}
           onSlotPress={(variableId, filled) => dispatch({ type: filled ? 'REMOVE' : 'PLACE_SELECTED', variableId })}
+          onDropZoneChange={registerDropZone}
         />
 
         <View style={styles.trayWrap}>
-          <NumberTray state={state} onSelect={(tileId) => dispatch({ type: 'SELECT_TILE', tileId })} />
+          <NumberTray
+            state={state}
+            onSelect={(tileId) => dispatch({ type: 'SELECT_TILE', tileId })}
+            onDragStart={beginDrag}
+            onDragMove={moveDrag}
+            onDragEnd={endDrag}
+            onDragCancel={cancelDrag}
+          />
         </View>
 
         {hintText ? (

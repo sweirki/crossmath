@@ -54,7 +54,9 @@
                     "phase3:test":  "tsx tools/phase3-tests.ts",
                     "phase3:check":  "npm run typecheck \u0026\u0026 npm run phase1:test \u0026\u0026 npm run phase2:test \u0026\u0026 npm run phase3:test \u0026\u0026 npm run puzzle:validate -- puzzles/sample.phase1.json",
                     "phase4:test":  "tsx tools/phase4-tests.ts",
-                    "phase4:check":  "npm run typecheck \u0026\u0026 npm run phase1:test \u0026\u0026 npm run phase2:test \u0026\u0026 npm run phase3:test \u0026\u0026 npm run phase4:test \u0026\u0026 npm run puzzle:validate -- puzzles/sample.phase1.json"
+                    "phase4:check":  "npm run typecheck \u0026\u0026 npm run phase1:test \u0026\u0026 npm run phase2:test \u0026\u0026 npm run phase3:test \u0026\u0026 npm run phase4:test \u0026\u0026 npm run puzzle:validate -- puzzles/sample.phase1.json",
+                    "board:test":  "tsx tools/board-engine-tests.ts",
+                    "engine:check":  "npm run typecheck \u0026\u0026 npm run phase1:test \u0026\u0026 npm run phase2:test \u0026\u0026 npm run board:test"
                 },
     "private":  true
 }
