@@ -1,0 +1,35 @@
+{
+  "id": "phase1-sample-001",
+  "metadata": {
+    "title": "Phase 1 Unique Sample",
+    "seed": "phase1-001",
+    "declaredDifficulty": "beginner",
+    "version": 1
+  },
+  "variables": [
+    { "id": "a", "row": 0, "column": 0, "answer": 2 },
+    { "id": "b", "row": 0, "column": 2, "answer": 3 },
+    { "id": "c", "row": 2, "column": 2, "answer": 5 }
+  ],
+  "inventory": [5, 2, 3],
+  "equations": [
+    {
+      "id": "horizontal-1",
+      "left": [
+        { "kind": "variable", "id": "a" },
+        { "kind": "operator", "operator": "+" },
+        { "kind": "variable", "id": "b" }
+      ],
+      "right": [{ "kind": "value", "value": 5 }]
+    },
+    {
+      "id": "vertical-1",
+      "left": [
+        { "kind": "variable", "id": "b" },
+        { "kind": "operator", "operator": "+" },
+        { "kind": "variable", "id": "c" }
+      ],
+      "right": [{ "kind": "value", "value": 8 }]
+    }
+  ]
+}
