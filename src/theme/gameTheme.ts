@@ -1,0 +1,23 @@
+export const gameTheme = {
+  colors: {
+    background: '#07111F',
+    backgroundSoft: '#0B1728',
+    panel: '#102039',
+    panelRaised: '#142844',
+    panelEdge: '#244466',
+    text: '#F5F8FF',
+    textMuted: '#91A6C2',
+    accent: '#65D6FF',
+    accentStrong: '#2BA7E8',
+    gold: '#FFD36A',
+    success: '#58D39B',
+    successSoft: '#11382E',
+    danger: '#FF7E8F',
+    dangerSoft: '#3B1B2A',
+    tile: '#203A5B',
+    tileSelected: '#5B4B22',
+    track: '#1C3552',
+  },
+  radius: { sm: 10, md: 16, lg: 22, xl: 28 },
+  spacing: { xs: 6, sm: 10, md: 16, lg: 22, xl: 30 },
+} as const;
