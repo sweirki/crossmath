@@ -45,7 +45,14 @@
     "puzzle:validate": "tsx tools/validate.ts",
     "puzzle:solve": "tsx tools/solve.ts",
     "puzzle:difficulty": "tsx tools/difficulty.ts",
-    "phase1:check": "npm run typecheck && npm run phase1:test && npm run puzzle:validate -- puzzles/sample.phase1.json"
+    "phase1:check": "npm run typecheck && npm run phase1:test && npm run puzzle:validate -- puzzles/sample.phase1.json",
+    "phase2:test": "tsx tools/phase2-tests.ts",
+    "puzzle:generate": "tsx tools/generate.ts",
+    "puzzle:benchmark": "tsx tools/benchmark.ts",
+    "puzzle:validate-pack": "tsx tools/validate-pack.ts",
+    "phase2:check": "npm run typecheck && npm run phase1:test && npm run phase2:test && npm run puzzle:validate -- puzzles/sample.phase1.json",
+    "phase3:test": "tsx tools/phase3-tests.ts",
+    "phase3:check": "npm run typecheck && npm run phase1:test && npm run phase2:test && npm run phase3:test && npm run puzzle:validate -- puzzles/sample.phase1.json"
   },
   "private": true
 }
